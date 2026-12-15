@@ -2,7 +2,35 @@ Include /Users/armiller/.colima/ssh_config
 
 Include /Users/arimiller/.colima/ssh_config
 
+# Non-interactive access to the Mac mini for Claude Code / automation.
+# Pinned to the on-disk ed25519 key; opts out of the 1Password agent so it
+# doesn't offer too many keys (which triggers "Too many authentication failures").
+# Re-pointed 2026-11-26 after the Sep 7 erase: user arimiller, Tailscale name
+# aris-mac-mini (at home, `ssh arimiller@aris-mac-mini.local` also works).
+# Since 2026-12-15 it runs headless: FileVault off, auto-login, passwordless
+# sudo, restarts after power loss, and launchd job ai.tam5.tailscale-keepup
+# reconnects Tailscale after boot (scripts in ~/Code/tam5/mini-server).
+Host mini
+  HostName aris-mac-mini.tail60f6c1.ts.net
+  User arimiller
+  IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes
+  IdentityAgent none
+
 Host *
   IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
 
 Include /Users/armiller/.ctct/ssh_config
+
+Host pi
+  HostName pi.local
+  User ari
+
+Host mgcr-dev
+  HostName eng.tail6e0296.ts.net
+  User ari
+
+# The office TV's Raspberry Pi, over Tailscale (works from anywhere)
+Host gus-tv
+  HostName 100.126.141.89
+  User gus
