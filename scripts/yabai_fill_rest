@@ -1,0 +1,44 @@
+#!/bin/zsh
+# Fit the focused window into the space left beside the gutter windows.
+# With no gutter window on the space, it goes full width.
+
+export PATH="/opt/homebrew/bin:$PATH"
+
+pad_left=$(yabai -m config left_padding)
+pad_right=$(yabai -m config right_padding)
+gap=$(yabai -m config window_gap)
+
+# A gutter window sits against the left or right edge, is under 40% of the
+# display's width and most of its height. Windows are listed front to back, so
+# the front one on each side wins.
+rect=$(jq -rn \
+    --argjson display "$(yabai -m query --displays --display)" \
+    --argjson windows "$(yabai -m query --windows --space)" \
+    --argjson pl "$pad_left" --argjson pr "$pad_right" --argjson gap "$gap" '
+    $display.frame as $d
+    | ($d.x + $pl) as $min
+    | ($d.x + $d.w - $pr) as $max
+    | [ $windows[]
+        | select(.["has-focus"] | not)
+        | select(.["is-visible"] and .subrole == "AXStandardWindow")
+        | .frame
+        | select(.w < $d.w * 0.4 and .h > $d.h * 0.7) ] as $narrow
+    | ([ $narrow[] | select((.x - $min | fabs) <= 5) ] | first) as $left
+    | ([ $narrow[] | select(.x + .w >= $max - 5) ] | first) as $right
+    | ($left // $right) as $gutter
+    | if $gutter == null then empty else
+        (if $left then $left.x + $left.w + $gap else $min end) as $start
+        | (if $right then $right.x - $gap else $max end) as $end
+        | [$start, $gutter.y, $end - $start, $gutter.h] | map(round) | join(" ")
+      end')
+
+if [[ -z "$rect" ]]; then
+    yabai -m window --grid 1:1:0:0:1:1
+    exit
+fi
+
+read -r x y w h <<< "$rect"
+yabai -m window --move "abs:$x:$y"
+yabai -m window --resize "abs:$w:$h"
+# macOS can clamp a move made while the window was still its old size.
+yabai -m window --move "abs:$x:$y"
