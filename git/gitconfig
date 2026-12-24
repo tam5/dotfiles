@@ -4,3 +4,6 @@
 	helper = osxkeychain
 [core]
 	excludesfile = ~/.gitignore_global
+[user]
+	name = tam5
+	email = arimiller92@gmail.com
