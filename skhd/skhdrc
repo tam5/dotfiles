@@ -32,10 +32,13 @@ ctrl + alt - h : yabai -m window --grid 1:6:1:1:2:1
 ctrl + alt - l : yabai -m window --grid 1:6:3:1:2:1
 
 # left gutter
-ctrl + alt - i : yabai -m window --grid 1:6:0:0:1:1
+ctrl + alt - i : yabai -m window --grid 1:5:0:0:1:1
 
 # right gutter
-ctrl + alt - o : yabai -m window --grid 1:6:5:0:1:1
+ctrl + alt - o : yabai -m window --grid 1:5:4:0:1:1
+
+# fill the space the gutters leave
+ctrl + alt - f : ~/.local/bin/yabai_fill_rest
 
 ##
 ## Misc

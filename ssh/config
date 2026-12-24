@@ -20,8 +20,6 @@ Host mini
 Host *
   IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
 
-Include /Users/armiller/.ctct/ssh_config
-
 Host pi
   HostName pi.local
   User ari
